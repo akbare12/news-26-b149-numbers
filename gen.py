@@ -51,9 +51,9 @@ MASTHEAD_SUB = "50 STORIES  ·  10 REGIONS  ·  ALL NEWS FROM ONE DAY"
 TIMELINE = [
     "08:30 Sat - parade rerun",
     "10:00 Thu - NYC wind alert",
-    "26 Nov - Kyiv mall hit",
-    "26 Nov - Hormuz mine claim",
-    "26 Nov - Europe rallies",
+    "OVERNIGHT - Kyiv mall hit",
+    "MORNING - Hormuz mines",
+    "MIDDAY - Europe rallies",
     "29 Nov - OPEC+ talks",
 ]
 
@@ -185,13 +185,13 @@ ALSO = [
     ("C", "Qatar and Egypt discuss strengthening Gaza ceasefire"),
     ("R", "Israel military says ready to attack Iran alone"),
     ("R", "S&P puts Nvidia rating on downgrade watch"),
-    ("C", "Brazil excludes Milei from Lula inauguration guest list"),
+    ("C", "Diesel tanker sinks off Ibiza, 1 dead"),
 ]
 
-DATECHECK_L1 = ("NOT 26 NOV: COP31 failed 22 Nov · tariffs announced 25 Nov · "
-                "Ras Tanura strikes 25 Nov · Shenzhou-24 25 Nov")
-DATECHECK_L2 = ("Cairo tanker, 31 dead, 25 Nov · Cartagena hostages freed "
-                "25 Nov · Huawei verdict 24 Nov")
+DATECHECK_L1 = ("NOT 26 NOV: COP31 failed 22 Nov · Shenzhou-24 launch "
+                "25 Nov · Cairo tanker, 31 killed, 25 Nov")
+DATECHECK_L2 = ("Cartagena hostages freed 25 Nov · Australia-Solomon pact "
+                "25 Nov · UK energy +26% 25 Nov · Huawei convicted 24 Nov")
 
 FOOTER = ("REGIONS: N. AMERICA · LATIN AMERICA · EUROPE · MIDDLE EAST · AFRICA "
           "· S. ASIA · E. ASIA · SE ASIA · OCEANIA · GLOBAL — SOURCES: REUTERS "
@@ -558,6 +558,9 @@ def main():
     # ---------------- global asserts ----------------
     assert len(CARDS) == 10 and len(ALSO) == 37, "story counts wrong"
     assert len(TIMELINE) == 6
+    tl_labels = [t.split(" - ")[0] for t in TIMELINE]
+    assert len(set(tl_labels)) == len(tl_labels), \
+        f"timeline labels not unique: {tl_labels}"
     # panels: no overlap
     for i, p in enumerate(PANELS):
         for q in PANELS[i + 1:]:
@@ -588,8 +591,18 @@ def main():
     for bad in ("60 mph", "$93.8", "2M", "14 partners", "20% China",
                 "+1.6% STOXX"):
         assert bad not in also_text, f"hero stat repeated in ALSO: {bad}"
-    assert alltext.count("Ras Tanura") == 0  # only DATE CHECK may carry it
-    assert (DATECHECK_L1 + DATECHECK_L2).count("Ras Tanura") == 1
+    # DATE CHECK carries ONLY the seven banned-date items; the banned
+    # phrases must not appear anywhere else (heroes/cards/ALSO).
+    dc_text = DATECHECK_L1 + " " + DATECHECK_L2
+    for phrase in ("COP31 failed", "Shenzhou-24 launch",
+                   "Cairo tanker, 31 killed", "Cartagena hostages freed",
+                   "Australia-Solomon pact", "UK energy +26%",
+                   "Huawei convicted"):
+        assert phrase in dc_text, f"DATE CHECK missing: {phrase}"
+    for bad in ("tariffs announced", "Ras Tanura"):
+        assert bad not in dc_text, f"banned phrase in DATE CHECK: {bad}"
+        assert bad not in alltext and bad not in also_text, \
+            f"banned phrase outside DATE CHECK: {bad}"
     assert alltext.count("Philadelphia") == 1
     assert "Kryvyi Rih" in alltext
     assert 'grandmaster of politics' in also_text
